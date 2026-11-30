@@ -4,6 +4,7 @@
   const preview = document.getElementById('cv-preview');
   const status = document.getElementById('cv-status');
   const open = document.getElementById('cv-open');
+  const art = document.getElementById('cv-open-art');
   const fields = [
     ['objetivo','Objetivo profissional'], ['formacao','Formação'],
     ['estagio','Estágios e práticas supervisionadas'], ['experiencia','Experiência profissional'],
@@ -52,6 +53,7 @@
       status.textContent = error.message;
     } finally { open.disabled = false; }
   });
+  art.addEventListener('click', () => open.click());
   form.addEventListener('input', render);
   form.addEventListener('submit', (event) => {
     event.preventDefault();
@@ -71,14 +73,19 @@
     const doc = printWindow.document;
     doc.title = 'Currículo - ' + name;
     const style = doc.createElement('style');
-    style.textContent = '@page{size:A4;margin:14mm 16mm}body{color:#162135;font:11pt/1.3 Arial,sans-serif;overflow-wrap:anywhere}h1{font-size:24pt;margin:0 0 3mm}h2{font-size:11pt;border-bottom:1px solid #adb9ce;margin:4mm 0 1mm}p{margin:0;white-space:pre-wrap}h2{break-after:avoid}@media screen{body{max-width:175mm;margin:12mm auto;padding:0 5mm}}';
+    style.textContent = '@page{size:A4;margin:14mm 16mm}body{color:#162135;font:11pt/1.3 Arial,sans-serif;overflow-wrap:anywhere}h1{font-size:24pt;margin:0 0 3mm}h2{font-size:11pt;border-bottom:1px solid #adb9ce;margin:4mm 0 1mm}p{margin:0;white-space:pre-wrap}h2{break-after:avoid}@media screen{body{max-width:175mm;margin:12mm auto;padding:0 5mm}button{display:block;margin-bottom:1.5rem;padding:.65rem}}@media print{button{display:none}}';
     doc.head.append(style);
+    const retry = doc.createElement('button');
+    retry.type = 'button';
+    retry.textContent = 'Imprimir ou salvar como PDF';
+    retry.addEventListener('click', () => printWindow.print());
+    doc.body.append(retry);
     for (const node of preview.children) doc.body.append(doc.importNode(node, true));
     printWindow.focus();
     printWindow.print();
   });
   dialog.querySelector('[data-cv-close]').addEventListener('click', () => dialog.close());
-  document.getElementById('logout').addEventListener('click', () => {
+  document.addEventListener('sala-sessao-encerrada', () => {
     if (dialog.open) dialog.close();
     form.reset();
     render();
