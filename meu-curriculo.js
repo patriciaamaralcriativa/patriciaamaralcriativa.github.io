@@ -5,6 +5,34 @@
   const status = document.getElementById('cv-status');
   const open = document.getElementById('cv-open');
   const art = document.getElementById('cv-open-art');
+  const tablist = dialog.querySelector('[role="tablist"]');
+  const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
+  function selectTab(selected, focus = false) {
+    for (const tab of tabs) {
+      const active = tab === selected;
+      tab.setAttribute('aria-selected', String(active));
+      tab.tabIndex = active ? 0 : -1;
+      document.getElementById(tab.getAttribute('aria-controls')).hidden = !active;
+    }
+    if (focus) selected.focus();
+  }
+  tablist.addEventListener('click', (event) => {
+    const tab = event.target.closest('[role="tab"]');
+    if (tab) selectTab(tab);
+  });
+  tablist.addEventListener('keydown', (event) => {
+    const index = tabs.indexOf(event.target);
+    if (index === -1) return;
+    const next = {
+      ArrowLeft: (index + tabs.length - 1) % tabs.length,
+      ArrowRight: (index + 1) % tabs.length,
+      Home: 0,
+      End: tabs.length - 1,
+    }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    selectTab(tabs[next], true);
+  });
   const labels = {
     objetivo: 'Perfil profissional', formacao: 'Formação', estagio: 'Estágios supervisionados',
     praticas: 'Práticas acadêmicas supervisionadas', experiencia: 'Experiência profissional',
@@ -143,6 +171,7 @@
   document.addEventListener('sala-sessao-encerrada', () => {
     if (dialog.open) dialog.close();
     form.reset();
+    selectTab(tabs[0]);
     render();
     status.textContent = '';
     document.getElementById('cv-print-status').textContent = '';
