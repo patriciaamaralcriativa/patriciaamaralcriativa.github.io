@@ -5,11 +5,18 @@
   const status = document.getElementById('cv-status');
   const open = document.getElementById('cv-open');
   const art = document.getElementById('cv-open-art');
-  const fields = [
-    ['objetivo','Objetivo profissional'], ['formacao','Formação'],
-    ['estagio','Estágios e práticas supervisionadas'], ['experiencia','Experiência profissional'],
-    ['cursos','Cursos complementares'], ['habilidades','Habilidades'],
-  ];
+  const labels = {
+    objetivo: 'Perfil profissional', formacao: 'Formação', estagio: 'Estágios supervisionados',
+    praticas: 'Práticas acadêmicas supervisionadas', experiencia: 'Experiência profissional',
+    projetos: 'Projetos e atividades', cursos: 'Cursos complementares',
+    habilidades: 'Habilidades', idiomas: 'Idiomas',
+  };
+  const radiologia = ['formacao', 'estagio', 'praticas', 'experiencia', 'projetos'];
+  const geral = ['experiencia', 'projetos', 'formacao'];
+  const dicas = {
+    radiologia: 'Exemplo de atividade: “Simulei o posicionamento para incidências de tórax em manequim e conferi a centralização com a professora.” Informe se foi prática acadêmica ou estágio em serviço.',
+    geral: 'Exemplo de atividade: “Organizei os pedidos recebidos por WhatsApp e conferi a entrega com os clientes.” Vale incluir voluntariado, projetos ou apoio em comércio familiar.',
+  };
   function value(key) { return form.elements.namedItem(key).value.trim(); }
   function append(parent, tag, text) {
     const item = document.createElement(tag);
@@ -17,17 +24,45 @@
     parent.append(item);
   }
   function render() {
+    const mode = value('modo');
+    for (const group of form.querySelectorAll('[data-cv-radiologia]')) group.hidden = mode !== 'radiologia';
+    document.getElementById('cv-exemplo').textContent = dicas[mode];
+    document.getElementById('cv-cargo').placeholder = mode === 'radiologia' ? 'Ex.: Estágio em Radiologia' : 'Ex.: Auxiliar administrativo';
     preview.replaceChildren();
     append(preview, 'h1', value('nome') || 'Seu nome completo');
-    const contacts = ['cidade','telefone','email'].map(value).filter(Boolean);
+    if (value('cargo')) append(preview, 'p', value('cargo'));
+    const contacts = ['cidade','telefone','email','perfil'].map(value).filter(Boolean);
     if (contacts.length) append(preview, 'p', contacts.join(' • '));
-    for (const [key, label] of fields) {
+    let order = mode === 'radiologia' ? radiologia : geral;
+    if (value('prioridade') === 'formacao') order = ['formacao', ...order.filter(key => key !== 'formacao')];
+    if (value('prioridade') === 'experiencia') order = ['experiencia', ...order.filter(key => key !== 'experiencia')];
+    for (const key of ['objetivo', ...order, 'cursos', 'habilidades', 'idiomas']) {
       if (!value(key)) continue;
       const section = document.createElement('section');
-      append(section, 'h2', label);
-      append(section, 'p', value(key));
+      append(section, 'h2', labels[key]);
+      const lines = value(key).split('\n');
+      for (const line of lines) {
+        const body = line.trim();
+        if (!body) continue;
+        if (/^[-•]\s/.test(body)) {
+          if (section.lastElementChild.tagName !== 'UL') section.append(document.createElement('ul'));
+          append(section.lastElementChild, 'li', body.slice(2).trim());
+        } else append(section, 'p', body);
+      }
       preview.append(section);
     }
+    const checks = [
+      [value('nome'), 'Preencha seu nome.'],
+      [value('cargo'), 'Use o nome da vaga em que você tem interesse.'],
+      [value('telefone') || value('email'), 'Inclua telefone ou e-mail para contato.'],
+      [value('formacao'), 'Informe curso, instituição e conclusão ou previsão.'],
+      [value('experiencia') || value('projetos') || (mode === 'radiologia' && (value('estagio') || value('praticas'))),
+        'Descreva uma atividade real, incluindo o que fez e em que contexto.'],
+    ];
+    const review = document.getElementById('cv-review');
+    review.replaceChildren();
+    for (const [met, tip] of checks) if (!met) append(review, 'li', tip);
+    if (!review.children.length) append(review, 'li', 'Os itens básicos estão preenchidos. Revise datas, ortografia e o contato antes de salvar.');
   }
   async function verify() {
     const current = epoch;
@@ -55,6 +90,26 @@
   });
   art.addEventListener('click', () => open.click());
   form.addEventListener('input', render);
+  form.addEventListener('change', render);
+  document.getElementById('cv-copy').addEventListener('click', async () => {
+    const feedback = document.getElementById('cv-print-status');
+    if (!value('nome')) {
+      form.elements.nome.reportValidity();
+      return;
+    }
+    const resume = Array.from(preview.children, node =>
+      node.tagName === 'SECTION'
+        ? Array.from(node.children, item => item.tagName === 'UL'
+          ? Array.from(item.children, bullet => '- ' + bullet.textContent).join('\n')
+          : item.textContent).join('\n')
+        : node.textContent).join('\n\n');
+    try {
+      await navigator.clipboard.writeText(resume);
+      feedback.textContent = 'Texto copiado. Você pode colá-lo no formulário da vaga.';
+    } catch {
+      feedback.textContent = 'A cópia automática não está disponível. Você pode selecionar e copiar o texto da prévia.';
+    }
+  });
   form.addEventListener('submit', (event) => {
     event.preventDefault();
     const name = value('nome');
@@ -73,7 +128,7 @@
     const doc = printWindow.document;
     doc.title = 'Currículo - ' + name;
     const style = doc.createElement('style');
-    style.textContent = '@page{size:A4;margin:14mm 16mm}body{color:#162135;font:11pt/1.3 Arial,sans-serif;overflow-wrap:anywhere}h1{font-size:24pt;margin:0 0 3mm}h2{font-size:11pt;border-bottom:1px solid #adb9ce;margin:4mm 0 1mm}p{margin:0;white-space:pre-wrap}h2{break-after:avoid}@media screen{body{max-width:175mm;margin:12mm auto;padding:0 5mm}button{display:block;margin-bottom:1.5rem;padding:.65rem}}@media print{button{display:none}}';
+    style.textContent = '@page{size:A4;margin:14mm 16mm}body{color:#162135;font:11pt/1.3 Arial,sans-serif;overflow-wrap:anywhere}h1{font-size:24pt;margin:0 0 3mm}h2{font-size:11pt;border-bottom:1px solid #adb9ce;margin:4mm 0 1mm}p{margin:0;white-space:pre-wrap}ul{margin:1mm 0;padding-left:5mm}h2{break-after:avoid}@media screen{body{max-width:175mm;margin:12mm auto;padding:0 5mm}button{display:block;margin-bottom:1.5rem;padding:.65rem}}@media print{button{display:none}}';
     doc.head.append(style);
     const retry = doc.createElement('button');
     retry.type = 'button';
