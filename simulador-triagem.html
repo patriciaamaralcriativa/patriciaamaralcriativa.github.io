@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>Simulador de Triagem | Minha Sala de Aulas</title>
+<link rel="stylesheet" href="simulador-triagem.css?v=1">
+</head>
+<body>
+<header class="st-top">
+  <a class="st-voltar" href="sala-de-aulas.html">← Sala de Aulas</a>
+  <span class="st-marca">Simulador de Triagem</span>
+  <button type="button" class="st-link" id="st-sair" hidden>Sair</button>
+</header>
+
+<main class="st-main">
+  <p class="st-aviso">Simulação educativa baseada nos critérios divulgados pelas plataformas. Não é a nota oficial de nenhuma empresa.</p>
+
+  <section id="st-carregando" class="st-tela"><p class="st-centro">Conferindo seu acesso…</p></section>
+
+  <!-- Login: o mesmo da Sala de Aulas -->
+  <section id="st-login" class="st-tela" hidden>
+    <div class="st-card">
+      <h1>Entre para usar o simulador</h1>
+      <p>Use o mesmo e-mail e senha da Sala de Aulas.</p>
+      <form id="st-login-form">
+        <label for="st-email">E-mail</label><input id="st-email" type="email" autocomplete="username" required>
+        <label for="st-senha">Senha</label><input id="st-senha" type="password" autocomplete="current-password" required>
+        <button type="submit" class="st-btn st-btn-main" id="st-entrar">Entrar</button>
+      </form>
+      <p id="st-login-msg" class="st-msg" role="status"></p>
+    </div>
+  </section>
+
+  <!-- 1. Escolher a vaga -->
+  <section id="st-vagas" class="st-tela" hidden>
+    <p class="st-kicker">Treino de candidatura</p>
+    <h1>Como a IA de recrutamento lê o seu currículo?</h1>
+    <p>Escolha uma vaga, envie seu currículo e veja em que posição você ficaria numa fila de <strong>500 candidatos</strong>. Nada é salvo: ao fechar a página, tudo some.</p>
+    <div id="st-lista-vagas" class="st-vagas"></div>
+    <details class="st-card st-como">
+      <summary>Como a IA das plataformas funciona</summary>
+      <ul>
+        <li>Lê o anúncio para descobrir os requisitos e as habilidades que a vaga pede.</li>
+        <li>Compara com o seu perfil: <strong>experiência</strong> (cargo, setor, tempo, o que você fez), conquistas, <strong>formação</strong> e <strong>habilidades</strong>.</li>
+        <li>Ordena os candidatos do mais ao menos compatível. Quem decide é o recrutador.</li>
+        <li>A ordenação não elimina ninguém. Só um <strong>requisito obrigatório</strong> não cumprido reprova automaticamente.</li>
+        <li>Nome, idade, gênero, origem, telefone e e-mail não contam pontos.</li>
+        <li>Cada empresa define os pesos. Não existe uma fórmula única.</li>
+      </ul>
+    </details>
+  </section>
+
+  <!-- 2. Formulário -->
+  <section id="st-form-tela" class="st-tela" hidden>
+    <div class="st-vaga-topo">
+      <p class="st-kicker" id="st-form-empresa"></p>
+      <h1 id="st-form-titulo"></h1>
+      <button type="button" class="st-link" data-ir="vagas">Trocar de vaga</button>
+    </div>
+    <p id="st-prefill" class="st-nota" role="status"></p>
+    <div id="st-exemplos" class="st-exemplos" hidden>
+      <span>Exemplos para a aula:</span>
+      <button type="button" class="st-btn st-btn-soft st-sm" data-exemplo="julia">Júlia</button>
+      <button type="button" class="st-btn st-btn-soft st-sm" data-exemplo="marcos">Marcos</button>
+    </div>
+    <form id="st-form" novalidate autocomplete="off">
+      <fieldset class="st-card">
+        <legend>Dados pessoais</legend>
+        <p class="st-nota">A IA ignora nome, telefone e e-mail: esses campos <strong>não contam pontos</strong>.</p>
+        <label for="f-nome">Nome completo</label><input id="f-nome" maxlength="100">
+        <div class="st-duas">
+          <div><label for="f-telefone">Telefone</label><input id="f-telefone" type="tel" inputmode="tel" maxlength="30"></div>
+          <div><label for="f-email">E-mail</label><input id="f-email" type="email" inputmode="email" maxlength="120"></div>
+        </div>
+      </fieldset>
+
+      <fieldset class="st-card">
+        <legend>Objetivo</legend>
+        <label for="f-cargo">Cargo pretendido</label><input id="f-cargo" maxlength="110" placeholder="Ex.: Técnico(a) em Radiologia">
+      </fieldset>
+
+      <fieldset class="st-card">
+        <legend>Formação</legend>
+        <label for="f-curso">Curso</label><input id="f-curso" maxlength="110" placeholder="Ex.: Técnico em Radiologia">
+        <label for="f-inst">Instituição</label><input id="f-inst" maxlength="110">
+        <div class="st-duas">
+          <div><label for="f-situacao">Situação</label><select id="f-situacao"><option value="concluido">Concluído</option><option value="cursando">Cursando</option></select></div>
+          <div><label for="f-fim" id="f-fim-label">Mês de conclusão</label><input id="f-fim" type="month" placeholder="aaaa-mm"></div>
+        </div>
+      </fieldset>
+
+      <fieldset class="st-card">
+        <legend>Registro no CRTR</legend>
+        <div class="st-opcoes" role="radiogroup">
+          <label><input type="radio" name="f-crtr" value="ativo"> Ativo</label>
+          <label><input type="radio" name="f-crtr" value="andamento"> Em andamento</label>
+          <label><input type="radio" name="f-crtr" value="nao"> Não possuo</label>
+        </div>
+      </fieldset>
+
+      <fieldset class="st-card">
+        <legend>Experiências e estágios</legend>
+        <p class="st-nota">É aqui que a IA mais presta atenção.</p>
+        <div id="f-exps"></div>
+        <button type="button" class="st-btn st-btn-soft" id="f-add-exp">+ Adicionar experiência ou estágio</button>
+      </fieldset>
+
+      <fieldset class="st-card">
+        <legend>Cursos complementares</legend>
+        <label for="f-cursos">Um curso por linha</label>
+        <textarea id="f-cursos" rows="4" placeholder="Ex.: Proteção Radiológica — instituição, ano, carga horária"></textarea>
+      </fieldset>
+
+      <fieldset class="st-card">
+        <legend>Habilidades</legend>
+        <label for="f-hab">Uma habilidade por linha</label>
+        <textarea id="f-hab" rows="5"></textarea>
+      </fieldset>
+
+      <fieldset class="st-card">
+        <legend>Perguntas da vaga</legend>
+        <div id="f-perguntas"></div>
+      </fieldset>
+
+      <p id="st-form-msg" class="st-msg" role="alert"></p>
+      <button type="submit" class="st-btn st-btn-main st-btn-grande">Enviar candidatura</button>
+    </form>
+  </section>
+
+  <!-- Análise (animação curta) -->
+  <section id="st-analise" class="st-tela" hidden>
+    <div class="st-card st-centro">
+      <div class="st-scan" aria-hidden="true"><span></span></div>
+      <p id="st-analise-txt" role="status">A IA está lendo seu currículo…</p>
+    </div>
+  </section>
+
+  <!-- 3. Resultado -->
+  <section id="st-resultado" class="st-tela" hidden></section>
+</main>
+<footer class="st-rodape">Professora Patrícia Amaral · Nunca pare de aprender.</footer>
+
+<template id="tpl-exp">
+  <div class="st-exp">
+    <div class="st-exp-head"><strong class="st-exp-n"></strong><button type="button" class="st-link st-exp-remover">Remover</button></div>
+    <label>Local (hospital, clínica, empresa)<input data-e="local" maxlength="110"></label>
+    <label>Setor<input data-e="setor" maxlength="110" placeholder="Ex.: pronto-socorro, tomografia, mamografia"></label>
+    <div class="st-duas">
+      <label>Início<input data-e="inicio" type="month" placeholder="aaaa-mm"></label>
+      <label>Fim<input data-e="fim" type="month" placeholder="aaaa-mm"></label>
+    </div>
+    <label class="st-check"><input type="checkbox" data-e="atual"> Ainda estou aqui</label>
+    <label>O que você fez<textarea data-e="descricao" rows="4" maxlength="900"></textarea></label>
+  </div>
+</template>
+
+<script src="simulador-vagas.js?v=1"></script>
+<script src="simulador-motor.js?v=1"></script>
+<script src="simulador-triagem.js?v=1"></script>
+</body></html>
