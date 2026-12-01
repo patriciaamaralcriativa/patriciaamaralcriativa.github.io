@@ -1159,4 +1159,11 @@
     const root = document.getElementById('cv-print-root'); if (root) root.replaceChildren();
     launchStatus.textContent = '';
   });
+  // Simulador de Triagem: abre na mesma aba (o login continua valendo) e guarda o currículo antes de sair.
+  const cvAcoes = dialog.querySelector('[data-step="revisar"] .cv-actions');
+  if (cvAcoes && !dialog.querySelector('#cv-simulador')) {
+    const sim = h('a', { class: 'cv-btn cv-btn-soft', id: 'cv-simulador', href: 'simulador-triagem.html', style: 'text-decoration:none' }, 'Testar meu currículo numa vaga');
+    sim.addEventListener('click', flush);
+    cvAcoes.append(sim);
+  }
 })();
