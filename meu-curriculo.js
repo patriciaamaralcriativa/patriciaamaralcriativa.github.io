@@ -1166,4 +1166,46 @@
     sim.addEventListener('click', flush);
     cvAcoes.append(sim);
   }
+  // Na hora de baixar, o aluno escolhe: modelo para plataformas (ATS) ou modelo para entregar em mãos.
+  const TITULOS_ATS = { resumo: 'Resumo', formacao: 'Formação', estagios: 'Estágio', experiencia: 'Experiência profissional', projetos: 'Projetos e voluntariado', cursos: 'Cursos', habilidades: 'Habilidades', idiomas: 'Idiomas', adicionais: 'Informações adicionais' };
+  function buildAtsSheet(src) {
+    const d = { ...src, modelo: 'ats', mostrarFoto: false };
+    const sheet = h('article', { class: 'cvs t-ats', lang: 'pt-BR' });
+    const dens = [[10.5, 1], [10, 0.85], [9.5, 0.72], [9, 0.6]][d.densidade] || [10.5, 1];
+    sheet.style.setProperty('--fs', dens[0] + 'pt');
+    sheet.style.setProperty('--k', dens[1]);
+    sheet.style.setProperty('--a', '#111');
+    const s = sections(d);
+    sheet.append(headerBlock({ ...d, cargo: '' }, false));
+    if (t(d.cargo)) sheet.append(sec({ title: 'Objetivo', body: [h('p', { text: t(d.cargo) })] }));
+    for (const k of order(d, s)) sheet.append(sec({ ...s[k], title: TITULOS_ATS[k] || s[k].title }));
+    return sheet;
+  }
+  const escolhaPdf = h('dialog', { class: 'cv-pdf-escolha', 'aria-labelledby': 'cv-pdf-escolha-t' });
+  escolhaPdf.innerHTML = '<form method="dialog"><h3 id="cv-pdf-escolha-t">Qual versão você quer baixar?</h3>'
+    + '<button value="ats" class="cv-escolha"><strong>Modelo para plataformas (ATS)</strong><span>Uma coluna, só texto, sem foto e com títulos padrão (Objetivo, Formação, Estágio, Cursos, Habilidades). Use para cadastrar em sites de vagas, como a Gupy.</span></button>'
+    + '<button value="maos" class="cv-escolha"><strong>Modelo para entregar em mãos</strong><span>Com o visual que você escolheu na prévia, com cores e foto. Para imprimir, levar na entrevista ou mandar por e-mail. Se a prévia estiver no Clássico, usamos o Moderno.</span></button>'
+    + '<button value="" class="cv-btn cv-btn-ghost">Cancelar</button></form>';
+  const estiloEscolha = document.createElement('style');
+  estiloEscolha.textContent = '.cv-pdf-escolha{border:0;border-radius:16px;padding:20px;max-width:440px;width:calc(100% - 32px);box-shadow:0 20px 60px #0004;color:#25202b}'
+    + '.cv-pdf-escolha::backdrop{background:#25202b80}.cv-pdf-escolha h3{margin:0 0 6px;font:500 1.3rem Georgia,serif}'
+    + '.cv-pdf-escolha form{display:grid;gap:10px}.cv-escolha{display:grid;gap:4px;text-align:left;font:inherit;border:1px solid #d9cce0;border-radius:12px;padding:14px;background:#fff;cursor:pointer;color:inherit}'
+    + '.cv-escolha:hover,.cv-escolha:focus-visible{border-color:#704c84;background:#f6f1f8}.cv-escolha strong{font-size:1.02rem;color:#543566}.cv-escolha span{font-size:.9rem;color:#5d5465;line-height:1.45}';
+  document.head.append(estiloEscolha);
+  dialog.append(escolhaPdf);
+  escolhaPdf.addEventListener('close', () => {
+    const tipo = escolhaPdf.returnValue; escolhaPdf.returnValue = '';
+    if (!tipo) return;
+    const ats = tipo === 'ats';
+    const sheet = ats ? buildAtsSheet(state) : buildSheet({ ...state, modelo: state.modelo === 'ats' ? 'moderno' : state.modelo });
+    const nome = fileBase(state.nome) + (ats ? '_Curriculo_ATS' : '_Curriculo');
+    setStatus('#cv-print-status', 'Na janela que abriu, escolha “Salvar como PDF”. Nome sugerido: ' + nome + '.pdf');
+    printSheet(sheet, nome);
+  });
+  function escolherPdf() {
+    if (sample) { setStatus('#cv-print-status', 'Você está vendo o exemplo. Volte ao seu currículo para baixar o PDF.'); return; }
+    if (!t(state.nome)) { goStep(0); $('#cv-nome').focus(); setStatus('#cv-print-status', 'Preencha seu nome antes de baixar.'); return; }
+    escolhaPdf.showModal();
+  }
+  $$('[data-cv-pdf]').forEach((b) => { b.removeEventListener('click', printResume); b.addEventListener('click', escolherPdf); });
 })();
