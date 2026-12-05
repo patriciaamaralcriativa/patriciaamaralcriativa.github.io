@@ -20,7 +20,7 @@
       const index=Number(select.value);
       if(picker){parent.postMessage({type:'amaral-library-open-module',token:q.get('token'),modality:b.modalidade,dicom,entryId:b.id,entrySource:'cloud',index},location.origin);return;}
       if(b.modalidade==='ct'&&!dicom)throw Error('O leitor de séries de TC exige DICOM; PNG/JPEG não comprova geometria de volume.');
-      const route=b.modalidade==='mg'?'mamografia-digital-preview.html':b.modalidade==='dbt'?(dicom?'dbt-validacao-real.html':'tomossintese-mamaria-preview.html'):'sala-de-aulas.html';location.href=route+'?cloudEntry='+encodeURIComponent(b.id)+'&cloudFile='+index;
+      const route=b.modalidade==='mg'?'mamografia-digital-preview.html':b.modalidade==='dbt'?'tomossintese-mamaria-preview.html':'sala-de-aulas.html';location.href=route+'?cloudEntry='+encodeURIComponent(b.id)+'&cloudFile='+index;
     });fileList.append(use);
     if(!picker){const save=node('button','Baixar arquivo original');save.type='button';save.onclick=()=>run(async()=>{note('Recebendo arquivo original…');const result=await C.download(b.id,Number(select.value)),file=result.files[0];if(!file)throw Error('Arquivo não encontrado.');const url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);note('Arquivo original recebido.');});fileList.append(save);}
     card.append(fileList);

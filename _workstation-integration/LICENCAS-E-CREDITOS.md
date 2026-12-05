@@ -10,8 +10,9 @@ Documento informativo, não é parecer jurídico. Para venda, peça revisão de 
 | @cornerstonejs/codec-openjpeg 1.3.6 | MIT (© Open Health Imaging Foundation) | `vendor/cornerstone-codecs-LICENSE.txt`. |
 | OpenJPEG (dentro do codec) | BSD 2 cláusulas | `vendor/openjpeg-LICENSE.txt`. |
 
-## Conteúdo com restrição
-- **Amostras BCS-DBT (tomossíntese real): CC BY-NC 4.0.** Exige atribuição e **proíbe uso comercial**. O manifesto do projeto já limita ao "uso educacional não comercial". **Não incluir em versão vendida** sem obter licença do detentor dos dados ou substituir por material próprio/sintético.
+## Status da preparação para versão pública (05/12/2026)
+- As amostras **BCS-DBT (CC BY-NC 4.0)** e a página restrita correspondente (`dbt-validacao-real.html`, lista SHA-256 e scripts exclusivos) foram **removidas** da pasta pública e preservadas apenas no backup privado.
+- O módulo de **Tomossíntese Mamária** (`tomossintese-mamaria-preview.html`) foi mantido integralmente e equipado com gerador de **fantoma sintético DBT de 15 planos** próprio, livre de restrições não comerciais.
 
 ## A verificar antes de vender (não consegui confirmar daqui)
 1. Origem e licença de cada imagem, caso e exame da Biblioteca de arquivos e dos 63 casos/324 tarefas (a ficha de cada material tem os campos origem, licença e revisado).

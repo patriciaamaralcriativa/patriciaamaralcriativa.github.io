@@ -39,8 +39,8 @@ async function pickerTest(local,modality,dicom,count){
   for(const target of ['left','right'])await hostTest(source+' MG preserva '+target,{source,modality:'mg',dicom:false,path:'/mamografia-digital-preview.html',target,expectTarget:target,expectCount:1});
   await hostTest(source+' MG DICOM vai ao inspetor',{source,modality:'mg',dicom:true,path:'/mamografia-digital-preview.html',target:'right',expectTarget:'dicomFile',expectCount:1});
   await hostTest(source+' DBT PNG recebe toda a pilha',{source,modality:'dbt',dicom:false,path:'/tomossintese-mamaria-preview.html',count:29,expectTarget:'files',expectCount:29});
-  await hostTest(source+' DBT DICOM recebe arquivo multiframe',{source,modality:'dbt',dicom:true,path:'/dbt-validacao-real.html',expectTarget:'realDicom',expectCount:1});
-  await hostTest(source+' DBT sai de RX para leitor correto',{source,modality:'dbt',dicom:true,frame:true,expectPage:'dbt-validacao-real.html'});
+  await hostTest(source+' DBT DICOM abre em Tomossíntese',{source,modality:'dbt',dicom:true,path:'/tomossintese-mamaria-preview.html',expectTarget:'dicomFile',expectCount:1});
+  await hostTest(source+' DBT sai de RX para leitor correto',{source,modality:'dbt',dicom:true,frame:true,expectPage:'tomossintese-mamaria-preview.html'});
   await hostTest(source+' MG sai de TC para leitor correto',{source,modality:'mg',dicom:false,frame:true,expectPage:'mamografia-digital-preview.html'});
   await hostTest(source+' RX sai de MG para workstation',{source,modality:'rx',dicom:false,path:'/mamografia-digital-preview.html',expectPage:source==='cloud'?'sala-de-aulas.html':'amaral-rad.html'});
   await hostTest(source+' RX DICOM abre no leitor radiográfico',{source,modality:'rx',dicom:true,frame:true,expectTarget:'file',expectCount:1});

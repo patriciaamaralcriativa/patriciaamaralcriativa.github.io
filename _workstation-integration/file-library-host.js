@@ -61,9 +61,9 @@
       const {modality,dicom,entryId,entrySource,index}=e.data;
       if(!['rx','ct','mg','dbt'].includes(modality)||!['local','cloud'].includes(entrySource)||typeof entryId!=='string'||!/^[a-zA-Z0-9-]{1,100}$/.test(entryId)||!Number.isInteger(index)||index<0||typeof dicom!=='boolean')return;
       if(modality==='ct'&&!dicom){notify('O leitor de tomografia exige uma série DICOM.');return;}
-      const page=modality==='mg'?'mamografia-digital-preview.html':modality==='dbt'?(dicom?'dbt-validacao-real.html':'tomossintese-mamaria-preview.html'):(entrySource==='cloud'?'sala-de-aulas.html':'amaral-rad.html');
+      const page=modality==='mg'?'mamografia-digital-preview.html':modality==='dbt'?'tomossintese-mamaria-preview.html':(entrySource==='cloud'?'sala-de-aulas.html':'amaral-rad.html');
       const sameReader=frame&&['rx','ct'].includes(modality)||!frame&&location.pathname.endsWith(page);
-      const target=modality==='rx'?'file':modality==='ct'?'dicomSeriesFiles':modality==='mg'?(dicom?'dicomFile':['left','right'].includes(request.target)?request.target:'left'):dicom?'realDicom':'files';
+      const target=modality==='rx'?'file':modality==='ct'?'dicomSeriesFiles':modality==='mg'?(dicom?'dicomFile':['left','right'].includes(request.target)?request.target:'left'):dicom?'dicomFile':'files';
       const options={frame:!!frame,target},input=!frame&&document.getElementById(target);
       if(sameReader&&(frame||input)){
         close();
@@ -249,8 +249,8 @@
   function setup(){
     document.getElementById('realClear')?.addEventListener('click',()=>{pendingInputCleanup?.();pendingInputCleanup=null;notify('Seleção da biblioteca removida. Escolha um conjunto para abrir outra imagem.');});
     if(!frame){
-      const dbt=location.pathname.endsWith('dbt-validacao-real.html'),mg=location.pathname.endsWith('mamografia-digital-preview.html');
-      const ids=dbt?['realDicom']:mg?['left','right','dicomFile']:['files','dicomFile'];
+      const mg=location.pathname.endsWith('mamografia-digital-preview.html');
+      const ids=mg?['left','right','dicomFile']:['files','dicomFile'];
       for(const id of ids){const input=document.getElementById(id);if(!input)continue;const b=make('button','Escolher na Biblioteca');b.type='button';b.className='ar-library-button';b.dataset.libraryTarget=id;b.onclick=()=>show({target:id,modality:mg?'mg':'dbt',accept:/dicom/i.test(id)?'dicom':'images',multi:input.multiple});input.before(b);}
     }
     openEntry().catch(e=>notify(e.message));openCloudEntry().catch(e=>notify(e.message));
@@ -271,9 +271,9 @@
       const button=document.getElementById('ws-open');if(button){const go=make('button','Abrir Workstation com o arquivo');go.className='ar-library-button';go.onclick=()=>button.click();p.append(' ',go);}
       frame.contentWindow.postMessage({type:'amaral-library-ping'},'*');return;
     }
-    const mg=location.pathname.endsWith('mamografia-digital-preview.html'),real=location.pathname.endsWith('dbt-validacao-real.html');
+    const mg=location.pathname.endsWith('mamografia-digital-preview.html');
     if((mg&&entry.modalidade!=='mg')||(!mg&&entry.modalidade!=='dbt'))throw Error('Modalidade incompatível com este módulo.');
-    const target=real?'realDicom':dicom?'dicomFile':mg?'left':'files',input=document.getElementById(target);
+    const target=dicom?'dicomFile':mg?'left':'files',input=document.getElementById(target);
     offerSelection(input,()=>receiveSelection({entryId:id,entrySource:'cloud',index,modality:entry.modalidade,dicom,options:{target}}));
   }
   async function openEntry(){
@@ -288,9 +288,9 @@
       // A biblioteca pode terminar de ler depois que o iframe já inicializou.
       pendingFrame=p;frame.contentWindow.postMessage({type:'amaral-library-ping'},'*');return;
     }
-    const mg=location.pathname.endsWith('mamografia-digital-preview.html'),real=location.pathname.endsWith('dbt-validacao-real.html');
+    const mg=location.pathname.endsWith('mamografia-digital-preview.html');
     if((mg&&entry.modality!=='mg')||(!mg&&entry.modality!=='dbt'))throw Error('Modalidade incompatível com este módulo.');
-    const target=real?'realDicom':dicom?'dicomFile':mg?'left':'files',input=document.getElementById(target);
+    const target=dicom?'dicomFile':mg?'left':'files',input=document.getElementById(target);
     offerSelection(input,()=>receiveSelection({entryId:id,entrySource:'local',index,modality:entry.modality,dicom,options:{target}}));
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup);else setup();

@@ -1,0 +1,155 @@
+/* Amaral Rad PACS-Edu Design System — Stitch Tokens (100% Offline) */
+:root {
+  --pacs-viewport-black: #02060B;
+  --pacs-cyan: #38BDF8;
+  --pacs-cyan-ink: #8ED5FF;
+  --pacs-on-cyan: #00354A;
+  --pacs-gold: #F5B942;
+  --pacs-gold-bright: #F9BC45;
+  --pacs-on-gold: #422D00;
+  --pacs-success: #10B981;
+  --pacs-warning: #F59E0B;
+  --pacs-error: #FFB4AB;
+  --pacs-error-bg: #93000A;
+  --pacs-bg: #061424;
+  --pacs-surface-lowest: #020F1E;
+  --pacs-surface-low: #0F1C2C;
+  --pacs-surface: #132031;
+  --pacs-surface-high: #1E2B3C;
+  --pacs-surface-highest: #283647;
+  --pacs-ink: #D6E3FA;
+  --pacs-ink-muted: #BDC8D1;
+  --pacs-outline: #87929A;
+  --pacs-outline-variant: #3E484F;
+  --pacs-radius-sm: 4px;
+  --pacs-radius: 6px;
+  --pacs-radius-md: 8px;
+  --pacs-radius-lg: 12px;
+  --pacs-font-sans: "Commissioner", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --pacs-font-display: "Hubot Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --pacs-font-mono: "Chivo Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+
+body.pacs-edu-page {
+  background: var(--pacs-bg) !important;
+  color: var(--pacs-ink) !important;
+  font-family: var(--pacs-font-sans) !important;
+  margin: 0;
+}
+
+body.pacs-edu-page > header {
+  background: var(--pacs-surface-lowest) !important;
+  border-bottom: 1px solid var(--pacs-outline-variant) !important;
+  color: var(--pacs-ink) !important;
+}
+
+body.pacs-edu-page.pacs-embedded > header {
+  display: none !important;
+}
+
+body.pacs-edu-page main {
+  max-width: 1480px;
+}
+
+body.pacs-edu-page .card,
+body.pacs-edu-page .dbt-card,
+body.pacs-edu-page .edu-card,
+body.pacs-edu-page #cloudPanel,
+body.pacs-edu-page details {
+  background: var(--pacs-surface) !important;
+  border: 1px solid var(--pacs-outline-variant) !important;
+  border-radius: var(--pacs-radius-lg) !important;
+  color: var(--pacs-ink) !important;
+}
+
+body.pacs-edu-page .module-nav,
+body.pacs-edu-page #modalities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 0 14px;
+  border-bottom: 1px solid var(--pacs-outline-variant) !important;
+}
+
+body.pacs-edu-page .module-nav a,
+body.pacs-edu-page #modalities button {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 14px;
+  border-radius: var(--pacs-radius);
+  background: var(--pacs-surface-low) !important;
+  border: 1px solid var(--pacs-outline-variant) !important;
+  color: var(--pacs-ink-muted) !important;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 100ms ease-out, border-color 100ms ease-out;
+}
+
+body.pacs-edu-page .module-nav a[aria-current="page"],
+body.pacs-edu-page #modalities button[aria-pressed="true"] {
+  background: var(--pacs-cyan) !important;
+  color: var(--pacs-on-cyan) !important;
+  border-color: var(--pacs-cyan) !important;
+  font-weight: 700;
+}
+
+body.pacs-edu-page button,
+body.pacs-edu-page select,
+body.pacs-edu-page input:not([type="range"]):not([type="checkbox"]):not([type="radio"]) {
+  min-height: 40px;
+  background: var(--pacs-surface-low) !important;
+  border: 1px solid var(--pacs-outline-variant) !important;
+  color: var(--pacs-ink) !important;
+  border-radius: var(--pacs-radius) !important;
+}
+
+body.pacs-edu-page button:hover:not(:disabled) {
+  background: var(--pacs-surface-high) !important;
+  border-color: var(--pacs-cyan) !important;
+}
+
+body.pacs-edu-page button[aria-pressed="true"] {
+  background: var(--pacs-cyan) !important;
+  color: var(--pacs-on-cyan) !important;
+  border-color: var(--pacs-cyan) !important;
+}
+
+body.pacs-edu-page .screen,
+body.pacs-edu-page .viewport,
+body.pacs-edu-page .dbt-viewport {
+  background: var(--pacs-viewport-black) !important;
+  border-color: var(--pacs-outline-variant) !important;
+}
+
+body.pacs-edu-page .screen h3 {
+  background: var(--pacs-surface-lowest) !important;
+  border-bottom: 1px solid var(--pacs-outline-variant);
+  color: var(--pacs-cyan-ink);
+  font-family: var(--pacs-font-mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+
+body.pacs-edu-page .notice,
+body.pacs-edu-page .dbt-warning,
+body.pacs-edu-page .edu-badge.lock {
+  background: rgba(245, 185, 66, 0.1) !important;
+  border: 1px solid rgba(245, 185, 66, 0.45) !important;
+  border-left: 4px solid var(--pacs-gold) !important;
+  color: #fde68a !important;
+  border-radius: var(--pacs-radius-md);
+}
+
+body.pacs-edu-page :focus-visible {
+  outline: 2px solid var(--pacs-cyan) !important;
+  outline-offset: 2px !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.pacs-edu-page * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
